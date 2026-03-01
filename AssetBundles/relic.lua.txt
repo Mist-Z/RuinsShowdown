@@ -1,0 +1,374 @@
+--端午更新
+--1.0版本
+--修复当攻击伤害小于防御值时会回血的bug
+xlua.hotfix(CS.DummyPlayer, 'TakingDamage', function(self, damage)
+	--用伤害剪掉护盾值
+	damage = damage - self.armor
+	--当伤害小于护盾时，该伤害为零
+	if damage < 0 then
+		damage = 0
+	end
+	--扣血
+	self.currentHealth = self.currentHealth - damage
+	print("修复完成1")
+	--获得伤害
+	return damage
+end
+)
+
+--1.0版本
+--修复当场景跳转后找提示文本无法隐藏的错
+xlua.hotfix(CS.PhotonManager, 'ResetText', function(self)
+	local tip
+	--找到文本
+	tip = CS.UnityEngine.GameObject.Find("TipText") : GetComponent
+	(typeof(CS.UnityEngine.UI.Text))
+	--当文本不为空时
+	if tip ~= nil then
+		tip.text = ""
+		print("修复完成2")
+	end
+end
+
+
+)
+
+
+--1.0版本
+--修该怪物的的寻敌范围，将范围修改变大
+xlua.hotfix(CS.MonsterAI, 'OnPursue', function(self, distance)
+	--判断是否在攻击范围内
+	if distance < 15 and distance > self.attackRange 
+		and not self.isDamage then
+		self.agent.isStopped = false
+		if self.player ~= nil then
+			self.agent : SetDestination(self.player.transform.position)
+		end
+		self.animator : SetBool("isWalk", true)
+		print("修复完成3")
+	end
+end
+)
+
+
+--[[
+--1.0版本
+--修改野怪找不到玩家报错
+xlua.hotfix(CS.MonsterAI, 'Update', function(self)
+	if self.player == nil then
+		self.player = CS.UnityEngine.GameObject.
+		FindObjectOfType(CS.CharaterMove).gameObject
+	end
+	if self.player ~= nil then
+        local distanceToPlayer = CS.UnityEngine.Vector3.Distance
+        (self.transform.position, self.player.transform.position)
+        self:OnPursue(distanceToPlayer)
+        self:OnAttack(distanceToPlayer)
+    end
+    print("修复完成4")
+end
+)
+
+]]--
+
+
+--1.0版本
+--可能虚拟玩家身上脚本被销毁还能造成伤害的bug
+xlua.hotfix(CS.DamageArea, 'OnTriggerEnter', function(self, other)
+	if self.isActivated then
+        if other : CompareTag("Other") then
+            local dummyPlayer = other:GetComponent(typeof(CS.DummyPlayer))
+            if dummyPlayer then
+                dummyPlayer:TakeDamage(self.damage)
+            end
+        end
+    end
+    print("修复完成5")
+end
+)
+
+
+
+
+--1.0版本
+--修复怪物受伤时还能移动的 bug
+xlua.hotfix(CS.MonsterAI, 'OnDamage', function(self)
+	--播放受伤动画
+	self.animator : Play("Take Damage")
+	--把自己是否受伤属性设置为true
+	self.isDamage = true
+	self.agent.isStopped = true
+	--朝向自己的位置
+	self.agent : SetDestination(self.transform.poistion)
+	self : Invoke("WaitDamage", 1)
+	print("修复完成6")
+end
+)
+
+
+--[[
+--1.0版本
+--修改野怪找不到玩家报错
+xlua.hotfix(CS.MonsterAI, 'Update', function(self)
+	if self.player == nil then
+
+		self.player = CS.UnityEngine.GameObject.
+		FindObjectOfType(CS.CharaterMove).gameObject
+	end
+	if self.player ~= nil then
+        local distanceToPlayer = CS.UnityEngine.Vector3.Distance
+        (self.transform.position, self.player.transform.position)
+        self:OnPursue(distanceToPlayer)
+        self:OnAttack(distanceToPlayer)
+    end
+    print("修复完成17")
+end
+)
+
+]]--
+
+
+--[[
+-- 1.0版本
+-- 修复Start函数给字段赋值
+xlua.hotfix(CS.MonsterAI, 'Start', function(self)
+    -- 寻找自身动画组件
+    self.animator = self:GetComponent(typeof(CS.UnityEngine.Animator))
+    -- 寻找自身导航组件
+    self.agent = self:GetComponent(typeof(CS.UnityEngine.NavMeshAgent))
+    -- 寻找玩家
+    self.Player = CS.UnityEngine.GameObject.FindObjectOfType
+    (CS.CharaterMove).gameObject
+    print("修复完成14")
+end)
+]]--
+
+--1.0版本
+--修复可能找不到文本不能改颜色的错
+xlua.hotfix(CS.TextColorChange, 'OnPointerEnter', function(self, eventData)
+	--先确定text是否存在
+	if self.text ~= nil then
+
+		self.text.color = self.highlightedColor
+
+		print("修复完成7")
+	end
+end
+)
+
+
+--1.0版本
+--修复可能找不到文本不能改回颜色的错
+xlua.hotfix(CS.TextColorChange, 'OnPointerExit', function(self, eventData)
+	--先确定是text存在
+	if self.text ~= nil then
+
+		self.text.color = self.normalColor
+
+		print("修复完成8")
+	end
+end
+)
+
+--版本1.0
+--修改完就选择英雄还能修改的BUG
+xlua.hotfix(CS.SelectManager, 'OnSetectPlayer', function(self)
+	if self.isCofirm then
+        CS.PhotonManager.Instance:ShowTip("已经选择，无法修改", 2.0)
+        return
+    end
+
+    if self.w_Text.activeSelf then
+    	--取消战士的文字介绍
+        self.w_Text:SetActive(false)
+
+        --展示射手的文字介绍
+        self.a_Text:SetActive(true)
+
+        --取消战士模型
+        self.Player.transform:GetChild(0).gameObject:SetActive(false)
+
+        --展示射手模型
+        self.Player.transform:GetChild(1).gameObject:SetActive(true)
+    else
+    	--展示战士的文字介绍
+        self.w_Text:SetActive(true)
+
+        --取消射手的文字介绍
+        self.a_Text:SetActive(false)
+
+        --展示战士模型
+        self.Player.transform:GetChild(0).gameObject:SetActive(true)
+
+        --取消射手模型
+        self.Player.transform:GetChild(1).gameObject:SetActive(false)
+    end
+    print("修复完成9")
+end
+)
+
+
+--[[
+--1.0版本
+--修改野怪找不到玩家报错
+xlua.hotfix(CS.MonsterAI, 'Update', function(self)
+	if self.player == nil then
+		self.player = CS.UnityEngine.GameObject.
+		FindObjectOfType(CS.CharaterMove).gameObject
+	end
+	if self.player ~= nil then
+        local distanceToPlayer = CS.UnityEngine.Vector3.Distance
+        (self.transform.position, self.player.transform.position)
+
+        self:OnPursue(distanceToPlayer)
+
+        self:OnAttack(distanceToPlayer)
+    end
+    print("修复完成17")
+end
+)
+]]--
+
+--1.0版本
+--修复怪物死亡逻辑的bug
+xlua.hotfix(CS.MonsterAI, 'OnDeath', function(self)
+	--播放死亡动画
+	self.animator : Play("Die")
+
+	--取消脚本
+	CS.UnityEngine.Object.Destroy(self)
+
+	CS.TraiingManager.instance.IsGameOver = true
+	print("修复完成10")
+end
+)
+
+
+--1.0版本
+--修复怪物攻击会移动的bug
+xlua.hotfix(CS.MonsterAI, 'OnAttack', function(self, distance)
+	--判断玩家是否在攻击范围内
+	--并且没有受伤
+	--如果为true,开始攻击
+	if distance < self.attackRange and not self.isDamage then
+
+		--停止移动
+		self.agent.isStopped = true
+
+		--朝向自己的位置
+		self.agent : SetDestination(self.transform.position)
+
+		--播放攻击动画
+		self.animator : Play("Projectile Attack")
+
+		print("修复完成11")
+	end
+end
+)
+
+
+--1.0版本
+--修复怪物不会移动的bug
+xlua.hotfix(CS.MonsterAI, 'OnPursue', function(self, distance)
+	--判断玩家是否在巡视范围之内
+	--并且不在攻击范围内
+	--如果为true则进行移动
+	if distance < self.chaseRange and distance > self.attackRange 
+	and not self.isDamage then
+
+		--开始移动
+		self.agent.isStopped = false
+
+		--朝向玩家
+		self.agent : SetDestination(self.player.transform.position)
+
+		--播放移动动画
+		self.animator : SetBool("isWalk", true)
+		print("修复完成12")
+	end
+end
+)
+
+
+--1.0版本
+--修复增加伤害时间的功能
+xlua.hotfix(CS.MonsterAI, 'WaitDamage', function(self)
+	--受伤时间结束
+	self.isDamage = false
+
+	print("修复完成13")
+end
+)
+
+
+
+--[[
+-- 1.0版本
+-- 修复Start函数给字段赋值
+xlua.hotfix(CS.MonsterAI, 'Start', function(self)
+    -- 寻找自身动画组件
+    self.animator = self:GetComponent(typeof(CS.UnityEngine.Animator))
+
+    -- 寻找自身导航组件
+    self.agent = self:GetComponent(typeof(CS.UnityEngine.NavMeshAgent))
+
+    -- 寻找玩家
+    self.Player = CS.UnityEngine.GameObject.FindObjectOfType
+    (CS.CharaterMove).gameObject
+
+    print("修复完成14")
+end
+)
+]]--
+
+-- 1.0版本
+-- 修复技能冷却时还能使用技能的bug
+xlua.hotfix(CS.MyEffect, 'SkillIndicator', function(self)
+	print("修复成功15")
+	if self.CD.fillAmount ~= 0 then
+		return
+	end
+
+	self.charaterMove.IsAnimaSkill = true
+	self.skill_Indicator1:SetActive(true)
+end
+)
+
+
+-- 1.0版本
+--修复技能无法使用的技能的bug
+xlua.hotfix(CS.MyEffect, 'UseSkill', function(self, AnimoFunc, AnimoFunc2, number)
+	-- 检查 CD.fillAmount 是否为 0
+    if self.CD.fillAmount ~= 0 then
+        return
+    end
+
+    -- 设置角色移动状态
+    self.charaterMove.IsAnimaSkill = false
+
+    -- 设置角色的子物体的旋转角度
+    local childTransform = self.charaterMove.transform:GetChild(0)
+
+    childTransform.eulerAngles = CS.UnityEngine.Vector3(0, 
+    self.charaterMove.transform:GetChild(1).eulerAngles.y, 0)
+
+    -- 更新角色的当前角度
+    self.charaterMove.CurrentAngle = self.charaterMove.
+    transform:GetChild(1).eulerAngles.y
+
+    -- 调用 AnimoFunc
+    AnimoFunc(number)
+
+    -- 如果 AnimoFunc2 不为空，则调用它
+    if AnimoFunc2 then
+        AnimoFunc2()
+    end
+
+    -- 启动协程
+    self:UseSkill2()
+    -- 关闭技能指示器
+    self.skill_Indicator1:SetActive(false)
+    print("修复成功16")
+end
+)
+

@@ -1,0 +1,19 @@
+ManifestFileVersion: 0
+CRC: 454484649
+AssetBundleManifest:
+  AssetBundleInfos:
+    Info_0:
+      Name: cube.a
+      Dependencies: {}
+    Info_1:
+      Name: picture.img
+      Dependencies: {}
+    Info_2:
+      Name: door.prefab
+      Dependencies: {}
+    Info_3:
+      Name: box.box
+      Dependencies: {}
+    Info_4:
+      Name: canvas.ui
+      Dependencies: {}

@@ -1,0 +1,20 @@
+ManifestFileVersion: 0
+CRC: 1690796985
+Hashes:
+  AssetFileHash:
+    serializedVersion: 2
+    Hash: 9a14ca0216116d9ea9433138578e377d
+  TypeTreeHash:
+    serializedVersion: 2
+    Hash: f267fd2d8bcb1179236b6179ac5313bc
+HashAppended: 0
+ClassTypes:
+- Class: 28
+  Script: {instanceID: 0}
+- Class: 213
+  Script: {instanceID: 0}
+SerializeReferenceClassIdentifiers: []
+Assets:
+- "Assets/\u7AEF\u5348/Start.jpg"
+- "Assets/\u7AEF\u5348/Lobby.jpg"
+Dependencies: []
